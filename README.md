@@ -25,9 +25,7 @@ The sound also draws the room. Rings of light run from the ball over your real w
 
 **The glowing floor strip** marks where the walls meet the floor. It's based on the contrasting strips some buildings have along the bottom of the walls, which make the edge of a room easier to see. It stays on when everything is quiet.
 
-## Try it
-
-The Scenery link will be added here.
+## Using it
 
 - **Vision Pro:** allow hand tracking and the room scan. Bloom, the extra glow, needs visionOS 27.
 - **iPhone:** allow the camera, point the phone at a wall and tap to throw. Tap again to call the ball back. Models without LiDAR should have sound and vibration, but no room lines.
