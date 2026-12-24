@@ -1,0 +1,37 @@
+// runs the script in a pretend Scenery with a pretend room: node test_script.js ../See_With_Sound.js
+const fs=require('fs'),src=fs.readFileSync(process.argv[2],'utf8').replace("const SHADER = ''","const SHADER = 'x'"),errs=[],log=[];let frame,press,rec,T=0;const felt=[],PHONE=process.argv[3]==='phone'||process.argv[3]==='flat',FLAT=process.argv[3]==='flat';
+class Vector3{constructor(x,y,z){if(![x,y,z].every(Number.isFinite))errs.push('NaN vector');Object.assign(this,{x,y,z})}}
+// room 5 x 4 m, 2.7 high, open doorway in the wall at x=2.5; a table 1.2 m ahead
+const boxes=[['floor',[-2.5,-.1,-2],[2.5,0,2]],['ceiling',[-2.5,2.7,-2],[2.5,2.8,2]],['wall',[-2.5,0,-2.1],[2.5,2.7,-2]],['wall',[-2.5,0,2],[2.5,2.7,2.1]],['wall',[-2.6,0,-2],[-2.5,2.7,2]],['wall',[2.5,0,-2],[2.6,2.7,-.5]],['wall',[2.5,0,.5],[2.6,2.7,2]],['table',[-.4,.7,-1.6],[.4,.75,-1.0]]];
+const ray=(o,d)=>{const out=[];o=[o.x,o.y,o.z];d=[d.x,d.y,d.z];for(const[k,a,b]of boxes){let t0=-1e9,t1=1e9,ax=0;for(let i=0;i<3;i++){let p=(a[i]-o[i])/(d[i]||1e-12),q=(b[i]-o[i])/(d[i]||1e-12);if(p>q)[p,q]=[q,p];if(p>t0){t0=p;ax=i}t1=Math.min(t1,q)}if(t0<t1&&t0>0){const n=[0,0,0];n[ax]=-Math.sign(d[ax]);out.push({type:'sceneMesh',classification:k,distance:t0,position:new Vector3(...o.map((v,i)=>v+d[i]*t0)),normal:new Vector3(...n)})}}return out};
+const mat=()=>new Proxy({},{get:(t,k)=>k==='then'?undefined:()=>mat()}),params={};
+const hands={left:null,right:null,enable:async()=>{}};
+const g={scene:{cameraTransform:{position:new Vector3(0,1.6,0),transformVector:v=>v},raycast:ray,tracking:{hands,room:{worldTransform:{position:new Vector3(0,0,0),transformVector:v=>v},boundingBox:{extents:new Vector3(5,2.7,4)},enable:async()=>{},setMaterial:async()=>{},setMaterialParameter:(n,v)=>{if(![].concat(v).every(Number.isFinite))errs.push('NaN '+n);params[n]=v}}},createEntity:async()=>({setMaterial:async()=>{},playSound:async r=>{rec=r;return{release:n=>log.push([T,'release '+n]),trigger:(n,v)=>{if(!r.voices.some(q=>(q.trigger||q.id)===n))errs.push('no trigger '+n);log.push([T,n,v&&v.pitch])}}}}),on:(t,f)=>{if(t==='press')press=f;else frame=f},emitHaptic:k=>{felt.push(k)},raycastAR:(o,d)=>ray(o,d).map(q=>({worldTransform:{position:q.position,transformVector:()=>q.normal}}))},environment:{deviceCategory:PHONE?'handheld':'spatial',features:{has:f=>f==='haptics'?PHONE:f==='handTracking'?!PHONE:f==='sceneReconstruction'?!FLAT:true}},Vector3,Material:{unlit:mat,customShader:mat},Anchor:{position:()=>1},createSphere:mat};
+(async()=>{await new(Object.getPrototypeOf(async()=>{}).constructor)(...Object.keys(g),src)(...Object.values(g));const S=globalThis.seeWithSound;
+const j=a=>({worldTransform:{position:new Vector3(...a)}}),eye=g.scene.cameraTransform;
+// a hand with the palm forward: fingers up, or curled into a fist
+const hand=(p,fist)=>({joints:{wrist:j([p[0],p[1]-.05,p[2]]),middleFingerKnuckle:j([p[0],p[1]+.05,p[2]]),middleFingerTip:j([p[0],p[1]+(fist?.03:.14),p[2]])}});
+const go=(sec,f)=>{for(let i=0;i<sec*90;i++){T+=1/90;if(f)hands.right=f(i/90/sec);frame({deltaTime:1/90})}};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),count=(from,k)=>log.slice(from).filter(q=>q[1]===k).length;
+// push from the shoulder along a direction, in 0.25 s, then pull back
+const both=(name,h)=>{hands[name]=h},goH=(name,sec,f)=>{for(let i=0;i<sec*90;i++){T+=1/90;hands[name]=f(i/90/sec);frame({deltaTime:1/90})}};
+const push=(d,name='right',rest=3)=>{const l=Math.hypot(...d),u=d.map(v=>v/l),s=[eye.position.x+(name==='left'?-.17:.17),eye.position.y-.25,eye.position.z],a=s.map((v,i)=>v+u[i]*.2),b=s.map((v,i)=>v+u[i]*.62);goH(name,.6,()=>hand(a));goH(name,.25,k=>hand(mix(a,b,k)));goH(name,.4,()=>hand(b));goH(name,.4,k=>hand(mix(b,a,k)));goH(name,rest,()=>null)};
+const show=b=>b?b.state+' '+b.kind+(b.edge?' edge':'')+' '+(b.away||0).toFixed(2)+' m':'none';
+const check=(name,ok,more='')=>{if(!ok)errs.push('WRONG: '+name);console.log(name.padEnd(40),'L',show(S.left).padEnd(24),'R',show(S.right).padEnd(24),more,ok?'ok':'WRONG')};
+if(PHONE){const tap=x=>press({phase:'ended',position:{x,y:.5},ray:{origin:new Vector3(0,1.6,0),direction:new Vector3(1,0,0)}});
+tap(.8);go(3);check('tap right: ball straight ahead',S.right?.state==='stuck'&&Math.abs(S.right.at[2]+2)<.02&&S.throws===1);eye.transformVector=v=>new Vector3(-1,0,0);tap(.2);go(3);check('turn, tap left: second ball',S.left?.state==='stuck'&&Math.abs(S.left.at[0]+2.5)<.02&&S.right?.state==='stuck');
+eye.transformVector=v=>v;const n=felt.length;tap(.8);go(3);check('tap right again: comes back',S.right===null&&S.left?.state==='stuck'&&S.returns===1);console.log('room:',S.room,'felt',[...new Set(felt)].join(' '),felt.length);if(!felt.includes('impactHeavy')||!felt.includes('impactLight')||felt.length<=n)errs.push('no haptics');console.log('ERRORS',[...new Set(errs)],S.error);process.exit(errs.length||S.error?1:0)}
+if(felt.length)errs.push('haptics on Vision Pro');
+push([0,0,-1]);check('push at the wall: sticks',S.right?.state==='stuck'&&S.right.kind==='wall'&&!S.right.edge&&S.throws===1&&count(0,'hit')===1);const where=S.right.at.slice();
+let a=log.length;go(3);const slow=count(a,'tick')/3;eye.position=new Vector3(0,1.6,-1.3);a=log.length;go(3);const quick=count(a,'tick')/3;check('walk to it: faster, ball stays',quick>slow*1.3&&S.right.at.every((v,i)=>v===where[i]),slow.toFixed(1)+' > '+quick.toFixed(1)+' buzzes/s');
+eye.position=new Vector3(0,1.6,0);push([-2.33,0,-1.95],'left');check('left hand: second ball, in the corner',S.left?.state==='stuck'&&S.left.edge&&S.right?.state==='stuck'&&count(0,'edge')>0);
+push([0,0,-1]);check('right hand again: its ball comes back',S.right===null&&S.left?.state==='stuck'&&S.returns===1&&count(0,'back')===1);
+push([.3,-.75,-.6]);check('and can be thrown again, at the floor',S.right?.kind==='floor'&&S.throws===3);
+push([-1,0,0],'left');push([0,0,-1]);check('both called back',S.left===null&&S.right===null&&S.returns===3);a=log.length;go(3,()=>null);check('and quiet',log.length===a);
+eye.position=new Vector3(0,1.6,.8);push([-.17,-.42,-1.6]);check('table or edge of it',S.right?.kind==='table');push([0,0,-1]);eye.position=new Vector3(0,1.6,0);
+a=log.length;push([1,0,.05]);check('open doorway: flies off, fades',S.right===null&&count(a,'gone')===1&&count(a,'tick')===0);
+a=log.length;press({phase:'ended',hand:'left',ray:{origin:new Vector3(0,1.6,0),direction:new Vector3(0,0,-1)}});go(3);const pin=S.left?.state==='stuck';press({phase:'ended',hand:'left',ray:{origin:new Vector3(0,1.6,0),direction:new Vector3(0,0,-1)}});go(3);check('pinch throws and calls back',pin&&S.left===null);
+a=S.throws;const sh=[.17,1.35,0];go(5,k=>{const q=.55*Math.sin(k*30);return hand([sh[0]+.03,sh[1]-.6*Math.cos(q),-.6*Math.sin(q)])});check('arms swinging while walking: no throw',S.throws===a);go(4,k=>hand([.2,1.35,-.2-.4*k]));check('hand creeping forward: no throw',S.throws===a);
+console.log('throws',S.throws,'hits',S.hits,'returns',S.returns,'buzzes',S.ticks,'pulses',S.pulses,'in',T.toFixed(0),'s, shortest gap',S.minGap.toFixed(2),'s, error',S.error);if(count(0,'fly')!==count(0,'release fly'))errs.push('wind sound left on');if(S.minGap<.34)errs.push('pulses too fast');
+const P=Object.keys(params);console.log('shader gets',P.join(' '));for(const n of['ring5','ball0','ball1','reveal0','reveal1','roomX','roomZ','roomMiddle'])if(!P.includes(n))errs.push('missing '+n);
+if(rec.parameters.length>16||rec.voices.length>16)errs.push('limits');console.log('ERRORS',[...new Set(errs)]);process.exit(errs.length?1:0)})().catch(e=>{console.error(e);process.exit(1)});
