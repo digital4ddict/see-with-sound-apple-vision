@@ -8,6 +8,8 @@ So this is an accessibility experiment for Apple Vision Pro and iPhone. Throw a 
 
 *Recorded on Apple Vision Pro, in a real room. It has sound in the headset: you hear the ball fly, hit the wall and beat from there.*
 
+**Try it:** [open See With Sound in Scenery](https://scnry.app/Fn9CRAlT78b) on Apple Vision Pro. It uses Scenery's newest room scanning, so if you see "Incompatible App Version", your Scenery app needs a newer version (it was built with 1.3.3).
+
 > **Safety:** this is an experiment, not a mobility aid. The room goes completely black, so you can't see furniture, people or stairs. Clear your space first.
 
 ## What it does
