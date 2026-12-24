@@ -1,62 +1,67 @@
 # See With Sound
 
-An accessibility experiment for Apple Vision Pro and iPhone. You throw a ball of sound at a wall, and it keeps calling from where it lands.
+I built this because of two things: a video game, and the pedestrian crossings in Australia, the ones that make a sound so people who can't see know where the other side is. I also knew someone who couldn't see well, and I believe this kind of technology could help people like him so much.
 
-![The room drawn in light, with the ball on the wall](pictures/v4/5_ball_on_the_wall_from_4_metres.png)
+So this is an accessibility experiment for Apple Vision Pro and iPhone. Throw a sound at the wall, and listen to where it lands.
 
-> **Safety:** this is an art and research prototype, not a mobility aid. The room goes completely black, so you can't see real furniture, people or stairs. Clear your space first.
+![The room drawn in light, with the ball of sound on the wall](pictures/v4/5_ball_on_the_wall_from_4_metres.png)
 
-## The idea
+| Ball in your hand | Glowing floor strip |
+|---|---|
+| ![The ball in the hand](pictures/v4/2_ball_in_the_hand.png) | ![Glowing strip where the wall meets the floor](pictures/v4/9_glowing_strip.png) |
 
-It started with a videogame and the street crossings in Australia: the ones that make a sound, so people who can't see know where the other side is.
+*Pictures from the Mac Preview, with a pretend room.*
 
-## How it works
+> **Safety:** this is an experiment, not a mobility aid. The room goes completely black, so you can't see furniture, people or stairs. Clear your space first.
 
-1. **Throw.** One line of text tells you what to do: "to see, stick your hand out". Bend your arm and push your hand away from you. A ball flies from your palm, and you hear it travel. The hand that pushes first is the one that throws. The other hand does nothing.
-2. **Hit.** It sticks to the real wall, floor or furniture with a thump. The pitch tells you what it hit.
-3. **Listen.** It beats like an Australian crossing signal. The closer you get, the faster it beats.
-4. **Call it back.** Push again and it flies back to your hand.
+## What it does
 
-Rings of light show the sound moving over the scanned room. A glowing strip marks where the walls meet the floor. It stays visible even when it's quiet.
+1. **Stick your hand out.** Bend your arm and push your hand away from you. A ball of sound flies off, and you hear it travel. The hand you push first is the one that throws.
+2. **It hits the wall and stays there.** You hear a thump. The pitch tells you what it hit: low for the floor, higher for furniture, highest for doors and windows.
+3. **It calls you.** The ball beats like a crossing signal, slower when you're far away and quicker when you're near.
+4. **Push again** and it flies back to your hand.
 
-| The one text | Ball in the hand | Glowing strip |
-|---|---|---|
-| ![The text at the start](pictures/v4/1_the_one_text.png) | ![The ball in the hand](pictures/v4/2_ball_in_the_hand.png) | ![Glowing strip where wall and floor meet](pictures/v4/9_glowing_strip.png) |
+The sound also draws the room. Rings of light run from the ball over your real walls, floor and furniture.
 
-## Use it
+**The glowing floor strip** marks where the walls meet the floor. It's based on the contrasting strips some buildings have along the bottom of the walls, which make the edge of a room easier to see. It stays on when everything is quiet.
 
-- **Vision Pro:** open the experience in Scenery and allow hand tracking and the room scan. Bloom, the extra glow, needs visionOS 27.
-- **iPhone:** allow the camera, point the phone at a wall and tap to throw. Tap again to call it back. Models without LiDAR have sound and vibration, but no room lines.
+## Try it
 
-## Load it into Scenery
+The Scenery link will be added here.
+
+- **Vision Pro:** allow hand tracking and the room scan. Bloom, the extra glow, needs visionOS 27.
+- **iPhone:** allow the camera, point the phone at a wall and tap to throw. Tap again to call the ball back. Models without LiDAR should have sound and vibration, but no room lines.
+
+## Load it into Scenery yourself
 
 1. Make a new immersive experience with the real room visible, People Occlusion on, and Placement set to "Start Without Placing".
-2. In Library > Shaders, make four material shaders from `See_With_Sound_Room_v4.metal`, `See_With_Sound_Heart_v4.metal`, `See_With_Sound_Ball_v3.metal` and `See_With_Sound_Glow_v2.metal`. Use unlit lighting and turn tone mapping off.
+2. In Library > Shaders, make four material shaders from the four `.metal` files whose names end in `Room_v4`, `Heart_v4`, `Ball_v3` and `Glow_v2`. The top lines of each file list its parameters and blend mode. Use unlit lighting and turn tone mapping off.
 3. Put the ids of your four shaders in the `SHADER_ROOM` line near the top of `See_With_Sound.js`.
 4. Add an event On Experience Start with two actions: Set Surroundings Effect (Color Multiply, `#14171F`), then Run Script with `See_With_Sound.js`.
 
 ## Settings
 
-They are at the top of `See_With_Sound.js`. `HANDOVER.md` lists them all.
+They are all at the top of `See_With_Sound.js`, each with a short explanation. The main ones:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `HAND` | 'first' | The hand that pushes first throws. Or 'right' or 'left' |
 | `GUIDE` | true | The line of text at the start |
 | `BLACK` | true | `false` shows your real room |
-| `SKIRTING`, `SKIRTING_LEVEL` | 0.1, 0.5 | Height in metres and brightness of the glowing strip |
+| `SKIRTING`, `SKIRTING_LEVEL` | 0.1, 0.5 | Height in metres and brightness of the floor strip |
 | `GRID` | 0.3 | Metres between the grid lines |
-| `DIP`, `DIP_TIME` | 0.6, 0.55 | How much the grid dims behind a ring, and for how long |
+| `SLOW`, `FAST` | 0.52, 2.5 | Beats per second, far away and up close |
 | `GLOW` | 0.45 | Bloom |
 | `VOLUME` | 1.5 | Loudness, 0 to 4 |
 | `PULSE_GAP` | 0.38 | Seconds between rings. Never go below 0.35, because fast flashing can trigger seizures |
 
-## What is tested
+## What is tested, and what isn't
 
-- Version 4 runs without errors in Scenery's Mac Preview, with pretend hands.
-- In a computer test with a pretend body, 160 of 160 pushes counted, and 0 of 520 other movements threw by accident (version 3: 62 of 520).
-- Versions 2 and 3 were tried on a Vision Pro. Version 4 has not been yet, so real hands, the ball on a real wall and the strip on a real room scan still need checking.
-- Nothing has been tried on an iPhone.
+- This version runs without errors in Scenery's Mac Preview, with pretend hands.
+- In a computer test with a pretend body, 160 of 160 pushes counted, and 0 of 520 other movements threw by accident.
+- Earlier versions were tried on a Vision Pro. This one hasn't been yet.
+- It hasn't been tried on an iPhone.
+- It hasn't been tested with blind or low vision people.
 
 Run the tests with Node:
 
@@ -67,4 +72,4 @@ node tools/test_reach.js See_With_Sound.js
 
 ## Made by
 
-RAF, with Claude and Scenery. The push and the aim come from [kamehameha-vision-pro](https://github.com/digital4ddict/kamehameha-vision-pro).
+RAF ([@digital4ddict](https://github.com/digital4ddict)), with Claude and [Scenery](https://scenery.app). The push and the aim come from my own [kamehameha-vision-pro](https://github.com/digital4ddict/kamehameha-vision-pro).
