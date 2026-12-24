@@ -4,13 +4,9 @@ I built this because of two things: a video game, and the pedestrian crossings i
 
 So this is an accessibility experiment for Apple Vision Pro and iPhone. Throw a sound at the wall, and listen to where it lands.
 
-![The room drawn in light, with the ball of sound on the wall](pictures/v4/5_ball_on_the_wall_from_4_metres.png)
+![Throwing the ball of sound into the dark. It hits the wall, and rings of light draw the whole room](pictures/throw.gif)
 
-| Ball in your hand | Glowing floor strip |
-|---|---|
-| ![The ball in the hand](pictures/v4/2_ball_in_the_hand.png) | ![Glowing strip where the wall meets the floor](pictures/v4/9_glowing_strip.png) |
-
-*Pictures from the Mac Preview, with a pretend room.*
+*Recorded on Apple Vision Pro, in a real room. It has sound in the headset: you hear the ball fly, hit the wall and beat from there.*
 
 > **Safety:** this is an experiment, not a mobility aid. The room goes completely black, so you can't see furniture, people or stairs. Clear your space first.
 
@@ -23,7 +19,11 @@ So this is an accessibility experiment for Apple Vision Pro and iPhone. Throw a 
 
 The sound also draws the room. Rings of light run from the ball over your real walls, floor and furniture.
 
+![Rings of light run over the floor and walls, then the ball flies back to the hand](pictures/call_back.gif)
+
 **The glowing floor strip** marks where the walls meet the floor. It's based on the contrasting strips some buildings have along the bottom of the walls, which make the edge of a room easier to see. It stays on when everything is quiet.
+
+![The floor strip up close, in the Mac Preview](pictures/v4/9_glowing_strip.png)
 
 ## Using it
 
