@@ -59,7 +59,7 @@ They are all at the top of `See_With_Sound.js`, each with a short explanation. T
 
 - This version runs without errors in Scenery's Mac Preview, with pretend hands.
 - In a computer test with a pretend body, 160 of 160 pushes counted, and 0 of 520 other movements threw by accident.
-- Earlier versions were tried on a Vision Pro. This one hasn't been yet.
+- RAF has tried this version on a Vision Pro, and it works well.
 - It hasn't been tried on an iPhone.
 - It hasn't been tested with blind or low vision people.
 
